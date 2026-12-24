@@ -8,7 +8,7 @@ from datoso.api import Plugin
 if TYPE_CHECKING:
     from datoso.api import Datoso
 
-__version__ = '2.0.0b2'
+__version__ = '2.0.0b3'
 
 
 def browse(app: Datoso, text: str, key: str | None) -> None:
