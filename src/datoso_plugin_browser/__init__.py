@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from datoso.api import Datoso
     from datoso.api.report import Reporter
 
-__version__ = '2.0.0b3'
+__version__ = '2.0.0b4'
 
 
 def browse(app: Datoso, text: str, key: str | None) -> None:
