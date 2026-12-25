@@ -1,21 +1,27 @@
 # Datoso Browser
 
-Browse and edit the DATs of [datoso](https://github.com/laromicas/datoso) in the terminal.
+Run the seeds of [datoso](https://github.com/laromicas/datoso), and browse and edit their DATs, in the terminal.
 
 ```bash
 pip install datoso_plugin_browser
+datoso                                       # the seeds: fetch, process, settings
 datoso dat                                   # every DAT
 datoso dat --find 'settings.status=disabled' # some of them
 ```
 
-It needs datoso 2.0. `datoso dat` still prints when its output is not a terminal, or with `--output`, `--fields` or
+It needs datoso 2.0.0b6. `datoso` alone shows its help when there is no terminal. `datoso dat` still prints when its output is not a terminal, or with `--output`, `--fields` or
 `--only-names`.
 
 | Where | Keys |
 |---|---|
-| List | `/` filter, Enter or `e` edit, `q` or Esc quit |
+| Seeds | Enter menu, Space check, `a` check all, `b` fetch and process, `f` fetch, `p` process, `v` preview, `s` settings, `d` DATs, `k` skip or not in `datoso all`, `x` stop after the current DAT, `q` quit |
+| Settings of a seed | ←/→ change, Enter change, check or type, Del clear (the default comes back), Ctrl+S save, Esc cancel |
+| DATs | `/` filter, Enter or `e` edit, `q` or Esc quit |
 | Form | ←/→ change, Enter change, pick or type, `e` type, Del clear, Ctrl+S save, PgDn/PgUp save and open the next/previous, Esc cancel |
 | Parents | type to filter, Space check, Enter done |
+
+The runs go one after another, on the checked seeds or on the one under the cursor, with the same output as the command
+line. The settings are saved in your settings file. A download that has begun can not be stopped: `x` and `q` wait for it.
 
 The filter is a part of `seed:name`, or a filter of `datoso dat --find` (`settings.status=disabled;seed=redump`).
 
