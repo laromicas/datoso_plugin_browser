@@ -74,7 +74,7 @@ def drive(app):
         async def run():
             shown = Home(app, Reporter(app), state)
             async with shown.run_test(size=(140, 45)) as pilot:
-                async def settle():
+                async def settle(*, wait=wait):
                     await pilot.pause(0)
                     until = time.monotonic() + 10
                     while wait and shown.running and not isinstance(shown.screen, Question):
@@ -82,7 +82,9 @@ def drive(app):
                         await pilot.pause(0.01)
                     await pilot.pause(0)
                 for one in keys:
-                    if callable(one):
+                    if one == 'idle':
+                        await settle(wait=True)
+                    elif callable(one):
                         one(shown)
                     elif one.startswith('type:'):
                         await pilot.press(*one[5:])
@@ -190,17 +192,17 @@ def test_live_lines_and_keys_during_a_run(drive, gate):
         until = time.monotonic() + 10
         while not shown.reporter.active and time.monotonic() < until:
             time.sleep(0.01)
-    shown = drive(go('slow'), 'b', 'pause', wait_for_the_fetch, look, wait=False)
+    drive(go('slow'), 'b', 'pause', wait_for_the_fetch, look, 'idle', wait=False)
     assert seen == {'live': True, 'keys': [None, None, True, True], 'title': '5 seeds · slow (1 of 1)'}
 
 
 def test_stop_and_quit(drive, gate, tmp_path):
     def finish(_shown):
         gate.set()
-    shown = drive(go('one'), 'space', go('slow'), 'space', 'b', 'pause', 'x', finish, *['pause'] * 200, wait=False)
+    shown = drive(go('one'), 'space', go('slow'), 'space', 'b', 'pause', 'x', finish, 'idle', wait=False)
     assert (shown.running, shown.stopping) == (None, False)
     gate.clear()
-    shown = drive(go('slow'), 'b', 'pause', 'q', 'enter', finish, *['pause'] * 200, wait=False)
+    shown = drive(go('slow'), 'b', 'pause', 'q', 'enter', finish, 'idle', wait=False)
     assert shown._exit
     assert not (tmp_path / 'root/Slow').exists()
 
