@@ -110,6 +110,7 @@ class Home(App):
         self.running: threading.Thread | None = None
         self.doing = ''
         self.stopping = self.leaving = False
+        self.output, self.live = RichLog(id='output', max_lines=5000), Static(id='live')
 
     # ------------------------------------------------------------------ the list
 
@@ -117,8 +118,8 @@ class Home(App):
         """Show the seeds, the output and the live lines."""
         yield Header()
         yield DataTable(id='seeds', cursor_type='row', zebra_stripes=True)
-        yield RichLog(id='output', max_lines=5000)
-        yield Static(id='live')
+        yield self.output
+        yield self.live
         yield Footer()
 
     def on_mount(self) -> None:
@@ -131,7 +132,7 @@ class Home(App):
             table.move_cursor(row=table.get_row_index(self.state.seed))
         table.focus()
         for line in self.state.lines:
-            self.query_one(RichLog).write(line)
+            self.output.write(line)
         logging.getLogger().addHandler(self.handler)
         self.set_interval(TICK, self.tick)
 
@@ -179,12 +180,13 @@ class Home(App):
 
     def tick(self) -> None:
         """Show the new output."""
-        output = self.query_one(RichLog)
+        output, live = self.output, self.live
+        if not (output.is_attached and live.is_attached):  # the program is closing
+            return
         while not self.handler.lines.empty():
             line = self.handler.lines.get()
             self.state.lines.append(line)
             output.write(line)
-        live = self.query_one('#live', Static)
         live.display = self.reporter.active
         if self.reporter.active:
             live.update(self.reporter.view(self.size.width))
