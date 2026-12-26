@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta
 
 import pytest
-from datoso.api import Datoso, SeedLoadError, Seeds
+from datoso.api import Datoso, SeedLoadError, Seeds, events
 from datoso.api.report import Reporter
 from datoso.seed import Export, SeedDefinition, SeedOption, Source
 from datoso.settings import config_files, load_settings
@@ -148,6 +148,16 @@ def test_checked_seeds_run_one_after_another(drive):
         ['Seed', 'Fetch'], ['down', 'failed'], ['one', 'ok'], ['plain', '-'], ['Total', '2']]
     assert 'To create' in shown.text
     assert '(failed)' in row(shown, 'down')[4]
+
+
+def test_checked_seeds_at_the_same_time(drive, app, gate, tmp_path):
+    """``slow`` waits until ``one`` is processed."""
+    app.save_setting('PROCESS', 'SeedWorkers', '3')
+    app.on(events.RunFinished, lambda event: gate.set() if event.seed == 'one' else None)
+    shown = drive(go('slow'), 'space', go('one'), 'space', go('down'), 'space', 'b')
+    assert len(list((tmp_path / 'root').rglob('*.dat'))) == 4
+    assert [line.split()[:2] for line in shown.text.splitlines()[-5:]] == [
+        ['Seed', 'Fetch'], ['down', 'failed'], ['one', 'ok'], ['slow', 'ok'], ['Total', '4']]
 
 
 def test_check_all(drive, app):

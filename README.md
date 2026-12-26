@@ -20,7 +20,7 @@ It needs datoso 2.0.0b6. `datoso` alone shows its help when there is no terminal
 | Form | ←/→ change, Enter change, pick or type, `e` type, Del clear, Ctrl+S save, PgDn/PgUp save and open the next/previous, Esc cancel |
 | Parents | type to filter, Space check, Enter done |
 
-The runs go one after another, on the checked seeds or on the one under the cursor, with the same output as the command
+The runs go one after another (or with several fetches at the same time: `[PROCESS] SeedWorkers`), on the checked seeds or on the one under the cursor, with the same output as the command
 line. The settings are saved in your settings file. A download that has begun can not be stopped: `x` and `q` wait for it.
 
 The filter is a part of `seed:name`, or a filter of `datoso dat --find` (`settings.status=disabled;seed=redump`).
