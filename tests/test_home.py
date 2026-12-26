@@ -122,8 +122,8 @@ def row(shown, name):
 def test_the_list(drive):
     shown = drive()
     assert list(shown.seeds) == ['bad', 'down', 'one', 'plain', 'slow']
-    assert row(shown, 'one') == [' ', 'one', '0', 'never', 'never', '', 'yes']
-    assert 'gone' in row(shown, 'bad')[5]
+    assert row(shown, 'one') == [' ', 'one', 'yes', '0', 'never', 'never', '']
+    assert 'gone' in row(shown, 'bad')[6]
     assert shown.sub_title == '5 seeds'
 
 
@@ -131,7 +131,7 @@ def test_a_run_of_one_seed(drive, tmp_path):
     shown = drive(go('one'), 'b')
     assert (tmp_path / 'root/One/One.dat').is_file()
     cells = row(shown, 'one')
-    assert (cells[2], cells[3][:5], cells[5]) == ('2', 'today', '2 created')
+    assert (cells[3], cells[4][:5], cells[6]) == ('2', 'today', '2 created')
     for text in ('one: fetching', 'one: processing 2 DATs', 'Created    One', 'one: processed  2 created'):
         assert text in shown.text
     assert (shown.running, 'Seed ' in shown.text) == (None, False)
@@ -147,7 +147,7 @@ def test_checked_seeds_run_one_after_another(drive):
     assert [line.split()[:2] for line in shown.text.splitlines()[-5:]] == [
         ['Seed', 'Fetch'], ['down', 'failed'], ['one', 'ok'], ['plain', '-'], ['Total', '2']]
     assert 'To create' in shown.text
-    assert '(failed)' in row(shown, 'down')[3]
+    assert '(failed)' in row(shown, 'down')[4]
 
 
 def test_check_all(drive, app):
@@ -258,7 +258,7 @@ def test_a_setting_that_something_else_decides(drive, monkeypatch):
 
 def test_skip(drive, app):
     shown = drive(go('one'), 'k')
-    assert (row(shown, 'one')[6], app.skipped()) == ('skipped', ['one'])
+    assert (row(shown, 'one')[2], app.skipped()) == ('skipped', ['one'])
     drive(go('slow'), 'k')
     assert app.settings.get('PROCESS', 'SkipSeeds') == 'one, slow'
     drive(go('one'), 'k')

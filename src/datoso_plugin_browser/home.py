@@ -32,8 +32,8 @@ logger = logging.getLogger('datoso')
 RUNS = {  # the options of ``Datoso.run``
     'both': {'fetch': True, 'process': True}, 'fetch': {'fetch': True}, 'process': {'process': True},
     'preview': {'dry_run': True}}
-COLUMNS = {'mark': '', 'seed': 'Seed', 'dats': 'DATs', 'fetched': 'Last fetch', 'processed': 'Last process',
-           'results': 'Result', 'all': 'In "all"'}
+COLUMNS = {'mark': '', 'seed': 'Seed', 'all': 'In "all"', 'dats': 'DATs', 'fetched': 'Last fetch',
+           'processed': 'Last process', 'results': 'Result'}
 BUSY = ('menu', 'both', 'fetch', 'process', 'preview', 'settings', 'dats', 'skip')  # not while a run is going
 TICK = 0.1  # seconds between two looks at the output
 
@@ -164,8 +164,9 @@ class Home(App):
         fetched = Text(when(one.fetched))
         if one.fetch_result not in ('', 'ok'):
             fetched.append(f' ({one.fetch_result})', style='red')
-        return (self.mark(one.name), Text(one.name), Text(str(one.dats), justify='right'), fetched,
-                Text(when(one.processed)), result, Text('skipped', style='yellow') if one.skipped else Text('yes'))
+        return (self.mark(one.name), Text(one.name, style='dim' if one.skipped else ''),
+                Text('skipped', style='yellow') if one.skipped else Text('yes'),
+                Text(str(one.dats), justify='right'), fetched, Text(when(one.processed)), result)
 
     def mark(self, name: str) -> Text:
         """Return the mark of a seed."""
