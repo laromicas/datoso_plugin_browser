@@ -9,8 +9,8 @@ datoso dat                                   # every DAT
 datoso dat --find 'settings.status=disabled' # some of them
 ```
 
-It needs datoso 2.0.0b6. `datoso` alone shows its help when there is no terminal. `datoso dat` still prints when its output is not a terminal, or with `--output`, `--fields` or
-`--only-names`.
+It needs datoso 2.0.0b8. `datoso` alone shows its help when there is no terminal. `datoso dat` still prints when its
+output is not a terminal, or with `--output`, `--fields` or `--only-names`.
 
 | Where | Keys |
 |---|---|
@@ -20,8 +20,11 @@ It needs datoso 2.0.0b6. `datoso` alone shows its help when there is no terminal
 | Form | ←/→ change, Enter change, pick or type, `e` type, Del clear, Ctrl+S save, PgDn/PgUp save and open the next/previous, Esc cancel |
 | Parents | type to filter, Space check, Enter done |
 
-The runs go one after another, on the checked seeds or on the one under the cursor, with the same output as the command
-line. The settings are saved in your settings file. A download that has begun can not be stopped: `x` and `q` wait for it.
+The runs are for the checked seeds, or the one under the cursor, with the same output as the command line. They go one
+after another: `x` and `q` wait for a download that has begun. With `datoso config --set PROCESS.SeedWorkers 2`, two seeds
+run at the same time, and `x` also stops the downloads.
+
+The column `In "all"` says if `datoso all` runs the seed; `k` changes it. The settings are saved in your settings file.
 
 The filter is a part of `seed:name`, or a filter of `datoso dat --find` (`settings.status=disabled;seed=redump`).
 

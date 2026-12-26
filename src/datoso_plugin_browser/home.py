@@ -32,8 +32,8 @@ logger = logging.getLogger('datoso')
 RUNS = {  # the options of ``Datoso.run``
     'both': {'fetch': True, 'process': True}, 'fetch': {'fetch': True}, 'process': {'process': True},
     'preview': {'dry_run': True}}
-COLUMNS = {'mark': '', 'seed': 'Seed', 'dats': 'DATs', 'fetched': 'Last fetch', 'processed': 'Last process',
-           'results': 'Result', 'all': 'In "all"'}
+COLUMNS = {'mark': '', 'seed': 'Seed', 'all': 'In "all"', 'dats': 'DATs', 'fetched': 'Last fetch',
+           'processed': 'Last process', 'results': 'Result'}
 BUSY = ('menu', 'both', 'fetch', 'process', 'preview', 'settings', 'dats', 'skip')  # not while a run is going
 TICK = 0.1  # seconds between two looks at the output
 
@@ -164,8 +164,9 @@ class Home(App):
         fetched = Text(when(one.fetched))
         if one.fetch_result not in ('', 'ok'):
             fetched.append(f' ({one.fetch_result})', style='red')
-        return (self.mark(one.name), Text(one.name), Text(str(one.dats), justify='right'), fetched,
-                Text(when(one.processed)), result, Text('skipped', style='yellow') if one.skipped else Text('yes'))
+        return (self.mark(one.name), Text(one.name, style='dim' if one.skipped else ''),
+                Text('skipped', style='yellow') if one.skipped else Text('yes'),
+                Text(str(one.dats), justify='right'), fetched, Text(when(one.processed)), result)
 
     def mark(self, name: str) -> Text:
         """Return the mark of a seed."""
@@ -313,7 +314,7 @@ class Home(App):
     # ------------------------------------------------------------------ runs, in another thread
 
     def action_start(self, what: str) -> None:
-        """Run the seeds, one after another."""
+        """Run the seeds; ``PROCESS.SeedWorkers`` says how many run at the same time."""
         names = self.targets()
         if self.running or not names:
             return
@@ -335,19 +336,23 @@ class Home(App):
     def work(self, names: list[str], options: dict[str, Any]) -> None:
         """Run some seeds; one that fails does not stop the others."""
         ran = []
-        for number, name in enumerate(names, 1):
+        workers = min(len(names), self.datoso.settings.integer('PROCESS', 'SeedWorkers', 1))
+        # with one worker, each seed is a group: the title says which one runs
+        groups = [names] if workers > 1 else [[name] for name in names]
+        for number, group in enumerate(groups, 1):
             if self.stopping:
                 break
-            self.tell(self.now, f'{name} ({number} of {len(names)})')
-            ran.append(name)
-            try:
-                self.datoso.run(name, lambda: self.stopping, wait=False, ask=self.ask, on_output=self.said, **options)
-            except Exception as exc:
-                logger.error('%s: %s', name, exc)  # noqa: TRY400 - the traceback is for the next line
-                logger.debug('Traceback:', exc_info=exc)
+            self.tell(self.now, f'{group[0]} ({number} of {len(names)})' if len(groups) > 1 or len(names) == 1
+                      else f'{len(names)} seeds, {workers} at the same time')
+            for name, outcome in self.datoso.run_many(group, lambda: self.stopping, workers=workers, wait=False,
+                                                      ask=self.ask, on_output=self.said, **options):
+                ran.append(name)
+                if isinstance(outcome, Exception):
+                    logger.error('%s: %s', name, outcome)
+                    logger.debug('Traceback:', exc_info=outcome)
+                self.tell(self.fill)
             self.reporter.stop()
-            self.tell(self.fill)
-        self.reporter.totals(ran)
+        self.reporter.totals([name for name in names if name in ran])
         self.tell(self.ended)
 
     @staticmethod

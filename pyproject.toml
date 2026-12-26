@@ -22,7 +22,7 @@ classifiers = [
     'Topic :: System :: Emulators',
 ]
 dependencies = [
-    "datoso>=2.0.0b6,<3",
+    "datoso>=2.0.0b8,<3",
     "textual>=8.0,<9",
 ]
 dynamic = ["version"]
