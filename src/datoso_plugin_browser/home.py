@@ -314,7 +314,7 @@ class Home(App):
     # ------------------------------------------------------------------ runs, in another thread
 
     def action_start(self, what: str) -> None:
-        """Run the seeds; ``PROCESS.SeedWorkers`` says how many are fetched at the same time."""
+        """Run the seeds; ``PROCESS.SeedWorkers`` says how many run at the same time."""
         names = self.targets()
         if self.running or not names:
             return
@@ -338,7 +338,7 @@ class Home(App):
         ran = []
         workers = min(len(names), self.datoso.settings.integer('PROCESS', 'SeedWorkers', 1))
         # with one worker, each seed is a group: the title says which one runs
-        groups = [names] if workers > 1 and options.get('fetch') else [[name] for name in names]
+        groups = [names] if workers > 1 else [[name] for name in names]
         for number, group in enumerate(groups, 1):
             if self.stopping:
                 break
