@@ -4,6 +4,7 @@ import logging
 import threading
 import time
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from datoso.api import Datoso, SeedLoadError, Seeds, events
@@ -229,6 +230,26 @@ def test_a_new_name_is_a_question(drive, app, tmp_path, keys, renamed):
     file.write_text(file.read_text().replace('<name>One<', '<name>Uno<'))
     drive(go('one'), 'p', *keys)
     assert (app.records.get('one:One').status == 'replaced_by') is renamed
+
+
+@pytest.mark.parametrize(('keys', 'answer'), [(('enter',), True), (('down', 'enter'), False)])
+def test_the_question_of_a_seed(drive, keys, answer):
+    """Its answers are only yes and no; the question comes from the thread of the run."""
+    answers, shown_texts = [], []
+
+    def ask(shown):
+        question = SimpleNamespace(seed='one', text='Close it?', certain=True)
+        threading.Thread(target=lambda: answers.append(shown.ask(question)), daemon=True).start()
+        time.sleep(0.2)
+
+    def look(shown):
+        table = shown.screen.query_one(DataTable)
+        shown_texts.extend(str(cell) for number in range(table.row_count) for cell in table.get_row_at(number))
+    drive(ask, look, *keys)
+    until = time.monotonic() + 5
+    while not answers and time.monotonic() < until:
+        time.sleep(0.01)
+    assert (answers, shown_texts) == ([answer], ['Yes', 'No'])
 
 
 def test_the_output_of_a_hook(drive, app):
