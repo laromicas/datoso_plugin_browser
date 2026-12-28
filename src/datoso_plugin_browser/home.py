@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from datoso.api import Action
+from datoso.api import Action, RenameQuestion
 from datoso.api.report import WORDS, line_of
 from rich.text import Text
 from textual.app import App, ComposeResult
@@ -25,7 +25,7 @@ from datoso_plugin_browser.seeds import SeedForm, Setting
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from datoso.api import Datoso, RenameQuestion, SeedStatus
+    from datoso.api import Datoso, SeedQuestion, SeedStatus
     from datoso.api.report import Reporter
 
 logger = logging.getLogger('datoso')
@@ -373,7 +373,7 @@ class Home(App):
         if self.leaving:
             self.exit()
 
-    def ask(self, question: RenameQuestion) -> bool:
+    def ask(self, question: RenameQuestion | SeedQuestion) -> bool:
         """Ask, and wait for the answer (called in the thread of the run)."""
         answered, answers = threading.Event(), []
 
@@ -381,6 +381,8 @@ class Home(App):
             answers.append(answer == 'yes')
             answered.set()
         texts = {'yes': 'Yes: keep its settings and its place', 'no': 'No: they are two DATs'}
+        if not isinstance(question, RenameQuestion):  # of a seed that fetches
+            texts = {'yes': 'Yes', 'no': 'No'}
         order = ('yes', 'no') if question.certain else ('no', 'yes')
         self.call_from_thread(self.push_screen, Question(question.text, {one: texts[one] for one in order}), closed)
         answered.wait()
